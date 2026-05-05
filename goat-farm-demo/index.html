@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Демо: Козья ферма</title>
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --surface: #ffffff;
+      --primary: #2f6b4f;
+      --primary-2: #285c44;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --warn-bg: #fef3c7;
+      --warn: #b45309;
+      --ok-bg: #dcfce7;
+      --ok: #166534;
+      --bad-bg: #fee2e2;
+      --bad: #b91c1c;
+      --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      min-height: 100vh;
+    }
+
+    aside {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .menu button {
+      width: 100%;
+      text-align: left;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .menu button:hover { background: #f3f4f6; }
+    .menu button.active {
+      background: #e8f2ec;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    main { padding: 24px; }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    h1 { margin: 0; font-size: 28px; }
+    .subtitle { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn.primary {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn.primary:hover { background: var(--primary-2); }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--card-shadow);
+    }
+
+    .kpi { padding: 14px; }
+    .kpi .label { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+    .kpi .value { font-size: 28px; font-weight: 700; }
+    .kpi .delta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 12px;
+    }
+
+    .section { padding: 14px; }
+    .section h2 { margin: 0 0 10px; font-size: 18px; }
+    .muted { color: var(--muted); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: left; }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+
+    .pill {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pill.ok { background: var(--ok-bg); color: var(--ok); }
+    .pill.warn { background: var(--warn-bg); color: var(--warn); }
+    .pill.bad { background: var(--bad-bg); color: var(--bad); }
+
+    .timeline {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 8px 0 14px;
+    }
+    .step {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      background: #fff;
+    }
+    .step.done { border-color: #b7e4c7; color: var(--ok); background: #f0fdf4; }
+    .step.active { border-color: #86efac; color: var(--primary); background: #ecfdf5; font-weight: 600; }
+
+    .metric-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .progress {
+      margin-top: 6px;
+      background: #f3f4f6;
+      border-radius: 999px;
+      height: 8px;
+      overflow: hidden;
+    }
+    .progress > span {
+      display: block;
+      height: 100%;
+      background: var(--primary);
+    }
+
+    .list { margin: 0; padding-left: 18px; }
+    .list li { margin-bottom: 6px; }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    @media (max-width: 1024px) {
+      .app { grid-template-columns: 1fr; }
+      aside { border-right: 0; border-bottom: 1px solid var(--border); }
+      .kpis { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+      .content-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="logo">Козья ферма</div>
+      <div class="menu">
+        <button class="tab-btn active" data-tab="dashboard">Дашборд</button>
+        <button class="tab-btn" data-tab="goats">Козы</button>
+        <button class="tab-btn" data-tab="milk">Качество молока</button>
+        <button class="tab-btn" data-tab="cheese">Партии сыра и созревание</button>
+        <button class="tab-btn" data-tab="delivery">Доставка</button>
+      </div>
+    </aside>
+
+    <main>
+      <section id="dashboard" class="screen active">
+        <div class="header">
+          <div>
+            <h1>Дашборд фермы</h1>
+            <div class="subtitle">Ключевые показатели фермы за сегодня</div>
+          </div>
+        </div>
+        <div class="kpis">
+          <div class="card kpi"><div class="label">Всего коз</div><div class="value">128</div><div class="delta">+4 за месяц</div></div>
+          <div class="card kpi"><div class="label">Молоко сегодня</div><div class="value">412 л</div><div class="delta">-3% к вчера</div></div>
+          <div class="card kpi"><div class="label">Активные партии сыра</div><div class="value">24</div><div class="delta">17 в камерах созревания</div></div>
+          <div class="card kpi"><div class="label">Доставки сегодня</div><div class="value">9</div><div class="delta">2 в пути</div></div>
+        </div>
+        <div class="card section">
+          <h2>Оповещения на сегодня</h2>
+          <ul class="list">
+            <li>Влажность в комнате B2 ниже цели: 79% (цель 85%)</li>
+            <li>Коза #A-119: удой снизился более чем на 15% за 7 дней</li>
+            <li>3 доставки нужно упаковать до 14:00</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="goats" class="screen">
+        <div class="header">
+          <div>
+            <h1>Трекер коз</h1>
+            <div class="subtitle">Учет животных, статусов и здоровья</div>
+          </div>
+          <button class="btn primary">+ Добавить козу</button>
+        </div>
+        <div class="card section">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Порода</th><th>Статус</th><th>Лактация</th><th>Последнее событие</th><th>Здоровье</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>A-119</td><td>Альпийская</td><td>В лактации</td><td>#3</td><td>Вакцинация (2 дня назад)</td><td><span class="pill warn">Наблюдение</span></td></tr>
+              <tr><td>B-045</td><td>Зааненская</td><td>Беременная</td><td>#2</td><td>Проверка стельности: ОК</td><td><span class="pill ok">Норма</span></td></tr>
+              <tr><td>C-207</td><td>Нубийская</td><td>В лактации</td><td>#1</td><td>Обработка копыт</td><td><span class="pill ok">Норма</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="milk" class="screen">
+        <div class="header">
+          <div>
+            <h1>Качество молока</h1>
+            <div class="subtitle">Показатели качества молока по пробам и партиям</div>
+          </div>
+          <button class="btn">Экспорт отчета лаборатории</button>
+        </div>
+        <div class="kpis">
+          <div class="card kpi"><div class="label">Средний жир</div><div class="value">4.2%</div><div class="delta">цель 4.0%</div></div>
+          <div class="card kpi"><div class="label">Средний белок</div><div class="value">3.4%</div><div class="delta">стабильно</div></div>
+          <div class="card kpi"><div class="label">Тревоги по соматике</div><div class="value">3</div><div class="delta">нужна проверка</div></div>
+          <div class="card kpi"><div class="label">Принятые партии</div><div class="value">92%</div><div class="delta">+1.2% за неделю</div></div>
+        </div>
+        <div class="card section">
+          <table>
+            <thead>
+              <tr><th>Проба</th><th>Источник</th><th>Жир</th><th>Белок</th><th>Соматика</th><th>Статус</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>S-551</td><td>BATCH-M-903</td><td>4.3%</td><td>3.5%</td><td>210k</td><td><span class="pill ok">Норма</span></td></tr>
+              <tr><td>S-552</td><td>Коза A-119</td><td>3.8%</td><td>3.2%</td><td>510k</td><td><span class="pill bad">Критично</span></td></tr>
+              <tr><td>S-553</td><td>BATCH-M-907</td><td>4.1%</td><td>3.4%</td><td>290k</td><td><span class="pill warn">Предупреждение</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="cheese" class="screen">
+        <div class="header">
+          <div>
+            <h1>Партии сыра и созревание</h1>
+            <div class="subtitle">Контроль производства, созревания и качества по партиям</div>
+          </div>
+          <div class="row">
+            <button class="btn">Экспорт</button>
+            <button class="btn primary">+ Новая партия</button>
+          </div>
+        </div>
+
+        <div class="kpis">
+          <div class="card kpi"><div class="label">Активные партии</div><div class="value">24</div><div class="delta">+2 за неделю</div></div>
+          <div class="card kpi"><div class="label">В камерах созревания</div><div class="value">17</div><div class="delta">Комната B2 перегружена</div></div>
+          <div class="card kpi"><div class="label">Средний срок созревания</div><div class="value">32</div><div class="delta">цель 30-35 дней</div></div>
+          <div class="card kpi"><div class="label">Выход, %</div><div class="value">14.8</div><div class="delta">-0.4 за неделю</div></div>
+        </div>
+
+        <div class="content-grid">
+          <div class="card section">
+            <h2>Партии сыра</h2>
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Тип</th><th>Дата старта</th><th>Возраст</th><th>Комната</th><th>Потеря веса</th><th>Статус</th><th>QC</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>CH-24051</td><td>Шевр</td><td>2026-05-01</td><td>4 д</td><td>A1</td><td>1.2%</td><td><span class="pill ok">Прессование</span></td><td><span class="pill ok">Норма</span></td></tr>
+                <tr><td>CH-24044</td><td>Томм</td><td>2026-04-19</td><td>16 д</td><td>B2</td><td>4.8%</td><td><span class="pill warn">Созревание</span></td><td><span class="pill warn">Риск</span></td></tr>
+                <tr><td>CH-24031</td><td>Блю Гоут</td><td>2026-04-02</td><td>33 д</td><td>C1</td><td>7.1%</td><td><span class="pill warn">Созревание</span></td><td><span class="pill ok">Норма</span></td></tr>
+                <tr><td>CH-24020</td><td>Выдержанный лог</td><td>2026-03-21</td><td>45 д</td><td>C3</td><td>9.4%</td><td><span class="pill ok">Готово</span></td><td><span class="pill ok">Норма</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card section">
+            <h2>Детали партии: CH-24044</h2>
+            <div class="muted">Источник молока: BATCH-M-903 (192 л)</div>
+            <div class="muted">Текущий этап: Созревание (день 16/35)</div>
+
+            <div class="timeline">
+              <span class="step done">Прием молока</span>
+              <span class="step done">Пастеризация</span>
+              <span class="step done">Свертывание</span>
+              <span class="step done">Прессование</span>
+              <span class="step done">Посол</span>
+              <span class="step active">Созревание</span>
+              <span class="step">Упаковка</span>
+            </div>
+
+            <div class="metric-box">
+              <strong>Температура</strong><br />
+              Цель 12C / Факт 11.4C
+              <div class="progress"><span style="width: 95%"></span></div>
+            </div>
+            <div class="metric-box">
+              <strong>Влажность</strong><br />
+              Цель 85% / Факт 79% <span class="pill warn">Тревога</span>
+              <div class="progress"><span style="width: 79%"></span></div>
+            </div>
+            <div class="metric-box">
+              <strong>Динамика потери веса</strong><br />
+              Сейчас: 4.8% (ожидалось 4.2%)
+              <div class="progress"><span style="width: 48%"></span></div>
+            </div>
+
+            <h3 style="margin: 14px 0 8px; font-size: 15px;">Задачи на сегодня</h3>
+            <ul class="list">
+              <li>Перевернуть головки в 14:00</li>
+              <li>Проверить корку</li>
+              <li>Повысить влажность на +6%</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="delivery" class="screen">
+        <div class="header">
+          <div>
+            <h1>Доставка и заказы</h1>
+            <div class="subtitle">Заказы сыров, маршруты и статусы доставки</div>
+          </div>
+          <button class="btn primary">+ Новый заказ</button>
+        </div>
+        <div class="kpis">
+          <div class="card kpi"><div class="label">Заказов сегодня</div><div class="value">18</div><div class="delta">3 подписки</div></div>
+          <div class="card kpi"><div class="label">В доставке</div><div class="value">6</div><div class="delta">средний ETA 42 мин</div></div>
+          <div class="card kpi"><div class="label">Доставлено</div><div class="value">9</div><div class="delta">выполнено 50%</div></div>
+          <div class="card kpi"><div class="label">Выручка сегодня</div><div class="value">€742</div><div class="delta">средний чек €41</div></div>
+        </div>
+        <div class="card section">
+          <table>
+            <thead>
+              <tr><th>Заказ</th><th>Клиент</th><th>Товары</th><th>Сумма</th><th>Статус</th><th>ETA</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>ORD-1091</td><td>Green Deli</td><td>Томм x4, Шевр x6</td><td>€184</td><td><span class="pill warn">В пути</span></td><td>22 мин</td></tr>
+              <tr><td>ORD-1092</td><td>Мария П.</td><td>Еженедельный сырный бокс</td><td>€39</td><td><span class="pill ok">Доставлен</span></td><td>-</td></tr>
+              <tr><td>ORD-1093</td><td>Farm Market</td><td>Выдержанный лог x8</td><td>€316</td><td><span class="pill warn">Упаковка</span></td><td>60 мин</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const buttons = document.querySelectorAll(".tab-btn");
+    const screens = document.querySelectorAll(".screen");
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.tab;
+        buttons.forEach((b) => b.classList.remove("active"));
+        screens.forEach((s) => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(tab).classList.add("active");
+      });
+    });
+  </script>
+</body>
+</html>
